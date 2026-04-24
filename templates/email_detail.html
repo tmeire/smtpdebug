@@ -1,0 +1,65 @@
+<div class="email-detail">
+    <div class="detail-header">
+        <h2>{{.Email.Subject}}</h2>
+        <div class="metadata">
+            <div><span class="label">From:</span> {{.Email.Sender}}</div>
+            <div><span class="label">To:</span> {{.Email.Recipients}}</div>
+            <div><span class="label">Date:</span> {{.Email.DateReceived.Format "Mon, Jan 02, 2006 15:04:05"}}</div>
+        </div>
+        {{if .Email.Attachments}}
+        <div class="attachments">
+            {{range .Email.Attachments}}
+            <a href="/attachments/{{.ID}}" class="attachment-tag">
+                📎 {{.Filename}} ({{.SizeBytes}} bytes)
+            </a>
+            {{end}}
+        </div>
+        {{end}}
+    </div>
+
+    <div class="view-tabs">
+        {{if .Email.BodyHTML}}
+        <button class="tab-btn active" onclick="showTab(this, 'html-view')">HTML</button>
+        {{end}}
+        <button class="tab-btn {{if not .Email.BodyHTML}}active{{end}}" onclick="showTab(this, 'text-view')">Plain Text</button>
+        <button class="tab-btn" onclick="showTab(this, 'headers-view')">Headers</button>
+    </div>
+
+    <div class="content-viewer">
+        {{if .Email.BodyHTML}}
+        <div id="html-view" class="tab-content" style="height: 100%;">
+            <iframe src="/emails/{{.Email.ID}}/html"></iframe>
+        </div>
+        {{end}}
+        <div id="text-view" class="tab-content {{if .Email.BodyHTML}}hidden{{end}}">
+            <div class="raw-content">{{.Email.BodyText}}</div>
+        </div>
+        <div id="headers-view" class="tab-content hidden">
+            <div class="raw-content">{{.Email.RawHeaders}}</div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(btn, tabId) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.add('hidden'));
+    // Show selected tab content
+    document.getElementById(tabId).classList.remove('hidden');
+    // Deactivate all buttons
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    // Activate selected button
+    btn.classList.add('active');
+
+    // Special handling for iframe which might need height adjustment
+    if (tabId === 'html-view') {
+        document.getElementById(tabId).parentElement.style.height = '100%';
+    } else {
+        document.getElementById(tabId).parentElement.style.height = 'auto';
+    }
+}
+</script>
+
+<style>
+.hidden { display: none !important; }
+</style>

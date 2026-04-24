@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMTP Debug Server</title>
+    <link rel="stylesheet" href="/public/style.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>SMTP Debug</h1>
+                <div class="search-container">
+                    <input type="text" 
+                           name="q" 
+                           placeholder="Search emails..." 
+                           hx-get="/emails" 
+                           hx-trigger="keyup changed delay:500ms" 
+                           hx-target="#email-list">
+                </div>
+            </div>
+            <div id="email-list" class="email-list" hx-get="/emails" hx-trigger="load">
+                <!-- Email list partial will load here -->
+            </div>
+        </aside>
+
+        <main id="main-content" class="main-content">
+            <div class="no-selection">
+                <p>Select an email to view its details</p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
