@@ -20,8 +20,14 @@
                            hx-trigger="keyup changed delay:500ms" 
                            hx-target="#email-list">
                 </div>
+                <div style="margin-top: 1rem;">
+                    <button hx-post="/clear" 
+                            hx-confirm="Are you sure you want to clear all emails?" 
+                            hx-target="#email-list"
+                            class="clear-btn">Clear All</button>
+                </div>
             </div>
-            <div id="email-list" class="email-list" hx-get="/emails" hx-trigger="load">
+            <div id="email-list" class="email-list" hx-get="/emails" hx-trigger="load, every 5s">
                 <!-- Email list partial will load here -->
             </div>
         </aside>

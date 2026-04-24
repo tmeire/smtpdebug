@@ -32,6 +32,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", h.Index)
 	mux.HandleFunc("/emails", h.ListEmails)
+	mux.HandleFunc("/clear", h.ClearAll)
 	mux.HandleFunc("/emails/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path[len(r.URL.Path)-5:] == "/html" {
 			h.GetEmailHTML(w, r)

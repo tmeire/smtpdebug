@@ -75,6 +75,20 @@ func (h *Handler) GetEmail(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *Handler) ClearAll(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if err := h.Store.ClearAll(); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	h.ListEmails(w, r)
+}
+
 func (h *Handler) GetEmailHTML(w http.ResponseWriter, r *http.Request) {
 	idStr := strings.TrimPrefix(r.URL.Path, "/emails/")
 	idStr = strings.TrimSuffix(idStr, "/html")

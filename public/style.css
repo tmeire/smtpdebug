@@ -53,6 +53,23 @@ body, html {
     border-radius: 4px;
 }
 
+.clear-btn {
+    width: 100%;
+    padding: 0.5rem;
+    background-color: #fff;
+    border: 1px solid #dc3545;
+    color: #dc3545;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.clear-btn:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+
 .email-list {
     flex: 1;
     overflow-y: auto;
