@@ -66,6 +66,12 @@ func (s *Session) handleMessage(data []byte) {
 		return
 	}
 
+	// Extract headers by finding the first double CRLF
+	headerEnd := bytes.Index(data, []byte("\r\n\r\n"))
+	if headerEnd == -1 {
+		headerEnd = len(data)
+	}
+
 	email := &storage.Email{
 		Sender:       s.from,
 		Recipients:   strings.Join(s.to, ", "),
@@ -73,7 +79,7 @@ func (s *Session) handleMessage(data []byte) {
 		DateReceived: time.Now(),
 		BodyText:     env.Text,
 		BodyHTML:     env.HTML,
-		RawHeaders:   string(data[:env.Root.HeaderEndOffset()]), // Simplistic header extraction
+		RawHeaders:   string(data[:headerEnd]),
 		RawSource:    data,
 	}
 
@@ -115,7 +121,7 @@ func RunServer(addr string, store storage.Store) *smtp.Server {
 	s.Domain = "localhost"
 	s.ReadTimeout = 10 * time.Second
 	s.WriteTimeout = 10 * time.Second
-	s.MaxMessageSize = 1024 * 1024 * 50 // 50MB
+	s.MaxMessageBytes = 1024 * 1024 * 50 // 50MB
 	s.MaxRecipients = 50
 	s.AllowInsecureAuth = true
 
