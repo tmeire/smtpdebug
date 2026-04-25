@@ -8,9 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/emersion/go-smtp"
-	"github.com/floralynx/smtpdebug/internal/storage"
 	"github.com/jhillyerd/enmime"
+	"github.com/tmeire/smtpdebug/internal/storage"
 )
 
 // Backend implements smtp.Backend
@@ -22,6 +21,10 @@ func (b *Backend) NewSession(c *smtp.Conn) (smtp.Session, error) {
 	return &Session{backend: b}, nil
 }
 
+func (b *Backend) AuthMechanisms() []string {
+	return []string{"PLAIN", "LOGIN"}
+}
+
 // Session implements smtp.Session
 type Session struct {
 	backend *Backend
@@ -30,6 +33,10 @@ type Session struct {
 }
 
 func (s *Session) AuthPlain(username, password string) error {
+	return nil
+}
+
+func (s *Session) AuthLogin(username, password string) error {
 	return nil
 }
 

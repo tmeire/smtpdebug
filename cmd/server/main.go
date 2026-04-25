@@ -7,9 +7,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/floralynx/smtpdebug/internal/smtp"
-	"github.com/floralynx/smtpdebug/internal/storage"
-	"github.com/floralynx/smtpdebug/internal/web"
+	"github.com/tmeire/smtpdebug/internal/smtp"
+	"github.com/tmeire/smtpdebug/internal/storage"
+	"github.com/tmeire/smtpdebug/internal/web"
 )
 
 func main() {
@@ -44,9 +44,9 @@ func main() {
 	mux.Handle("/public/", http.StripPrefix("/public/", http.FileServer(http.Dir("public"))))
 
 	log.Printf("Web Interface listening on http://%s", httpAddr)
-	
+
 	server := &http.Server{Addr: httpAddr, Handler: mux}
-	
+
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("HTTP server error: %v", err)

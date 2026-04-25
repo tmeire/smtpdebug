@@ -1,4 +1,4 @@
-module github.com/floralynx/smtpdebug
+module github.com/tmeire/smtpdebug
 
 go 1.25.0
 

@@ -167,6 +167,7 @@ func (s *SQLiteStore) GetEmailByID(id int64) (*Email, error) {
 	}
 	defer rows.Close()
 
+	e.Attachments = []Attachment{}
 	for rows.Next() {
 		var a Attachment
 		if err := rows.Scan(&a.ID, &a.Filename, &a.ContentType, &a.SizeBytes); err != nil {

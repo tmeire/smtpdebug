@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/floralynx/smtpdebug/internal/storage"
+	"github.com/tmeire/smtpdebug/internal/storage"
 )
 
 // Go 1.16+ embed would be nice, but for now we'll load from disk for easier dev
@@ -17,13 +17,45 @@ type Handler struct {
 	Store storage.Store
 }
 
-func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("templates/layout.html")
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+func (h *Handler) render(w http.ResponseWriter, r *http.Request, name string, data interface{}) {
+	isHX := r.Header.Get("HX-Request") == "true"
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
+	var tmpl *template.Template
+	var err error
+
+	if isHX {
+		tmpl, err = template.ParseFiles("templates/" + name)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		if t := tmpl.Lookup("content"); t != nil {
+			err = t.Execute(w, data)
+		} else {
+			err = tmpl.Execute(w, data)
+		}
+	} else {
+		// Explicitly create a template named "layout.html" and parse the files into it.
+		tmpl, err = template.New("layout.html").ParseFiles("templates/layout.html", "templates/"+name)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		// Execute the template named "layout.html"
+		err = tmpl.ExecuteTemplate(w, "layout.html", data)
 	}
-	tmpl.Execute(w, nil)
+
+	if err != nil {
+		fmt.Printf("[ERROR] Rendering %s (HX=%v): %v\n", name, isHX, err)
+	}
+}
+
+func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
+	h.render(w, r, "index.html", nil)
 }
 
 func (h *Handler) ListEmails(w http.ResponseWriter, r *http.Request) {
@@ -34,13 +66,7 @@ func (h *Handler) ListEmails(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/email_list.html")
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	tmpl.Execute(w, map[string]interface{}{
+	h.render(w, r, "email_list.html", map[string]interface{}{
 		"Emails": emails,
 	})
 }
@@ -63,13 +89,7 @@ func (h *Handler) GetEmail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tmpl, err := template.ParseFiles("templates/email_detail.html")
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	tmpl.Execute(w, map[string]interface{}{
+	h.render(w, r, "email_detail.html", map[string]interface{}{
 		"Email": email,
 	})
 }
